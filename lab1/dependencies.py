@@ -9,4 +9,4 @@ SessionDep = Annotated[AsyncSession, Depends(get_session)]
 def get_song_repository(session: SessionDep) -> SongRepository:
     return SongRepository(session)
 
-SongRepositoryZav = Annotated[SongRepository, Depends(get_song_repository)]
+SongRepositoryDependencies = Annotated[SongRepository, Depends(get_song_repository)]
