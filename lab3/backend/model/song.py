@@ -1,5 +1,5 @@
-from lab3.backend.db import Base
 from sqlalchemy.orm import Mapped, mapped_column
+from ..db import Base
 
 class SongModel(Base):
     __tablename__ = "song"

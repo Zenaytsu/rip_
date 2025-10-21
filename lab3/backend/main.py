@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from lab3.backend.api.router import main_router
+from .api.router import main_router
 
 app = FastAPI()
 
@@ -9,6 +9,8 @@ app.include_router(main_router)
 origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
 ]
 
 app.add_middleware(

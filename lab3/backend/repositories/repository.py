@@ -1,8 +1,8 @@
 from typing import List
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from lab3.backend.model.song import SongModel
-from lab3.backend.schemas.song_shema import SongSchema
+from ..model.song import SongModel
+from ..schemas.song_shema import SongSchema
 
 class SongRepository:
     def __init__(self, session: AsyncSession):
@@ -30,8 +30,8 @@ class SongRepository:
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
     
-    async def get_by_name(self, song_name: str):
-        query = select(SongModel).where(SongModel.name == song_name)
+    async def get_by_name(self, song_name: str) -> SongModel | None:
+        query = select(SongModel).where(SongModel.name.ilike(f"%{song_name}%"))
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 

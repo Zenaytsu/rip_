@@ -1,29 +1,13 @@
 from typing import List
 from fastapi import APIRouter, Form, HTTPException
-from lab3.backend.api.dependencies import Annotated, SongRepositoryZav
-from lab3.backend.db import engine, Base
-from lab3.backend.schemas.song_shema import SongGetSchema, SongSchema
+from .dependencies import Annotated, SongRepositoryZav
+from ..schemas.song_shema import SongGetSchema, SongSchema
 
 router = APIRouter()
 
-
-@router.get("/song/name/{song_name}", tags=["Song"], summary="Получить песню по названию", response_model=SongGetSchema)
-async def get_song_by_name(song_name: str, song_repository: SongRepositoryZav) -> SongGetSchema:
-    from sqlalchemy import select
-    from lab3.backend.model.song import SongModel
-
-    query = select(SongModel).where(SongModel.name.ilike(f"%{song_name}%"))
-    result = await song_repository.session.execute(query)
-    song = result.scalar_one_or_none()
-
-    if not song:
-        raise HTTPException(status_code=404, detail="Песня с таким названием не найдена")
-
-    return SongGetSchema.model_validate(song)
-
 @router.post("/setup", tags=["Setup"], summary="Создать таблицы в базе")
 async def setup_database():
-    from lab3.backend.db import engine, Base
+    from ..db import engine, Base
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     return {"message": "Таблицы успешно созданы"}
@@ -46,7 +30,7 @@ async def get_songs(song_repository: SongRepositoryZav) -> List[SongGetSchema]:
     return [SongGetSchema.model_validate(song) for song in songs]
 
 @router.get("/song/id/{song_id}", tags=["Song"], summary="Получить песню по id", response_model=SongGetSchema)
-async def get_song(song_id: int, song_repository: SongRepositoryZav) -> SongGetSchema:
+async def get_song_by_id(song_id: int, song_repository: SongRepositoryZav) -> SongGetSchema:
     song = await song_repository.get_by_id(song_id)
     if not song:
         raise HTTPException(status_code=404, detail="Песня с таким id не найдена")
@@ -54,10 +38,10 @@ async def get_song(song_id: int, song_repository: SongRepositoryZav) -> SongGetS
     return SongGetSchema.model_validate(song)
 
 @router.get("/song/name/{song_name}", tags=["Song"], summary="Получить песню по названию", response_model=SongGetSchema)
-async def get_song(song_name: str, song_repository: SongRepositoryZav) -> SongGetSchema:
+async def get_song_by_name(song_name: str, song_repository: SongRepositoryZav) -> SongGetSchema:
     song = await song_repository.get_by_name(song_name)
     if not song:
-        raise HTTPException(status_code=404, detail="Песня с таким id не найдена")
+        raise HTTPException(status_code=404, detail="Песня с таким названием не найдена")
     
     return SongGetSchema.model_validate(song)
 
